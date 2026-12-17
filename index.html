@@ -1,58 +1,87 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>NVIDIA NCA-GENL Study Guide</title>
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <style>
-        body {
-            background: #101010;
-            color: white;
-            font-family: Arial, sans-serif;
-            padding: 30px;
-        }
-        h1, h2 {
-            color: #76b900;
-        }
-        .topic {
-            background: #202020;
-            padding: 20px;
-            margin: 15px 0;
-            border-radius: 10px;
-            border-left: 4px solid #76b900;
-        }
-    </style>
-</head>
-<body>
-
-<h1>NVIDIA NCA-GENL</h1>
-<p>Generative AI and LLM Certification Study Portal</p>
-
-<div class="topic">
-    <h2>Python Programming</h2>
-    <p>Variables, functions, loops and data types.</p>
-</div>
-
-<div class="topic">
-    <h2>Tokenization</h2>
-    <p>Token IDs, vocabulary and Byte Pair Encoding.</p>
-</div>
-
-<div class="topic">
-    <h2>Word2Vec and Embeddings</h2>
-    <p>CBOW, Skip-gram and cosine similarity.</p>
-</div>
-
-<div class="topic">
-    <h2>Transformer Architecture</h2>
-    <p>Self-attention, positional encoding and inference.</p>
-</div>
-
-<div class="topic">
-    <h2>NVIDIA AI Ecosystem</h2>
-    <p>NIM, NeMo, TensorRT and Triton.</p>
-</div>
-
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NCA-GENL Study Portal</title><style> *{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:16px/1.6 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:24px}h1,h2,h3,summary{color:#76b900}h1{line-height:1.2}details{background:#202020;border-left:5px solid #76b900;border-radius:12px;margin:18px 0;padding:20px}summary{font-size:1.35rem;font-weight:700;cursor:pointer}small{font-size:.75rem;color:#aaa;margin-left:10px}article{border-top:1px solid #444;margin-top:20px;padding-top:10px}pre{background:#101010;padding:16px;overflow:auto;border-radius:8px;font-size:14px;margin-top:0}button{background:#76b900;color:#111;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#bbb;font-size:12px}.exercise{color:#d2e5ac}a{color:#a4d94a}footer{color:#aaa;font-size:13px}</style></head><body><main><h1>NVIDIA NCA-GENL</h1><p>Generative AI and LLM certification study portal · Independent practice labs</p><p>Expand a topic, copy the Python code, and run it in GitHub Codespaces. Install CPU practice dependencies with:</p><pre>python -m pip install numpy torch transformers gensim sentence-transformers openai</pre><p>NVIDIA ecosystem labs have additional requirements described in each exercise. Never commit API keys.</p><details><summary>Python Programming <small>3 labs</small></summary><article><h3>Variables and data types</h3><p>Variables store values. Python supports strings, integers, floats, booleans, lists and dictionaries.</p><div class="toolbar"><span>01_01_variables_and_data_types.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>model = &quot;Llama&quot;
+parameters = 8
+precision = 2.0
+ready = True
+models = [&quot;Llama&quot;, &quot;GPT&quot;]
+config = {&quot;model&quot;: model, &quot;parameters&quot;: parameters}
+for value in [model, parameters, precision, ready, models, config]:
+    print(value, type(value).__name__)</code></pre><p class="exercise"><strong>Practice:</strong> Change the values and inspect their types.</p></article><article><h3>Functions</h3><p>Functions encapsulate reusable logic.</p><div class="toolbar"><span>01_02_functions.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>def weight_memory(billions, bytes_per_parameter):
+    return billions * bytes_per_parameter
+print(weight_memory(8, 2), &quot;GB&quot;)
+print(weight_memory(8, 0.5), &quot;GB&quot;)</code></pre><p class="exercise"><strong>Practice:</strong> Calculate FP16 and INT4 weight memory for a 70B model. Runtime overhead is excluded.</p></article><article><h3>Loops</h3><p>Loops repeat operations over collections or ranges.</p><div class="toolbar"><span>01_03_loops.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>for model in [&quot;GPT&quot;, &quot;Llama&quot;, &quot;Qwen&quot;]:
+    print(model)
+i = 0
+while i &lt; 3:
+    print(i)
+    i += 1</code></pre><p class="exercise"><strong>Practice:</strong> Add another model and change the while-loop limit.</p></article></details><details><summary>Tokenization <small>2 labs</small></summary><article><h3>Token IDs and vocabulary</h3><p>A tokenizer maps text pieces to integer IDs using a vocabulary.</p><div class="toolbar"><span>02_01_token_ids_and_vocabulary.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>from transformers import AutoTokenizer
+t = AutoTokenizer.from_pretrained(&quot;gpt2&quot;)
+text = &quot;NVIDIA GPUs accelerate AI&quot;
+ids = t.encode(text)
+print(t.tokenize(text))
+print(ids)
+print(t.decode(ids))
+print(&quot;Vocabulary size:&quot;, len(t))
+print(list(t.get_vocab().items())[:10])</code></pre><p class="exercise"><strong>Practice:</strong> Compare token counts for English and another language.</p></article><article><h3>Byte Pair Encoding (BPE)</h3><p>BPE learns frequent adjacent symbol merges to form subword units.</p><div class="toolbar"><span>02_02_byte_pair_encoding_bpe.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>from collections import Counter
+words = [list(w) for w in [&quot;low&quot;, &quot;low&quot;, &quot;lower&quot;, &quot;lowest&quot;]]
+for step in range(3):
+    pairs = Counter(p for w in words for p in zip(w, w[1:]))
+    if not pairs:
+        break
+    a, b = pairs.most_common(1)[0][0]
+    print(&quot;Merge:&quot;, a, b)
+    updated = []
+    for w in words:
+        out = []
+        i = 0
+        while i &lt; len(w):
+            if i+1 &lt; len(w) and (w[i], w[i+1]) == (a,b):
+                out.append(a+b)
+                i += 2
+            else:
+                out.append(w[i])
+                i += 1
+        updated.append(out)
+    words = updated
+    print(words)</code></pre><p class="exercise"><strong>Practice:</strong> This is a simplified character-based BPE demonstration, not GPT-2 byte-level BPE.</p></article></details><details><summary>Word2Vec and Embeddings <small>2 labs</small></summary><article><h3>CBOW and Skip-gram</h3><p>CBOW predicts a target from context; Skip-gram predicts context from a target.</p><div class="toolbar"><span>03_01_cbow_and_skip-gram.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>from gensim.models import Word2Vec
+sentences = [s.split() for s in [&quot;gpu accelerates ai&quot;, &quot;gpu accelerates training&quot;, &quot;cpu runs programs&quot;, &quot;ai uses gpu&quot;]]
+for sg in [0, 1]:
+    model = Word2Vec(sentences, vector_size=16, window=2, min_count=1, sg=sg, epochs=100, workers=1, seed=42)
+    print(&quot;Skip-gram&quot; if sg else &quot;CBOW&quot;)
+    print(model.wv[&quot;gpu&quot;])
+    print(model.wv.most_similar(&quot;gpu&quot;, topn=2))</code></pre><p class="exercise"><strong>Practice:</strong> Compare the two modes. This tiny corpus cannot learn reliable semantic relationships.</p></article><article><h3>Sentence embeddings and cosine similarity</h3><p>Cosine similarity measures vector direction similarity; sentence embeddings capture semantic information.</p><div class="toolbar"><span>03_02_sentence_embeddings_and_cosine_similarity.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>from sentence_transformers import SentenceTransformer, util
+model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
+texts = [&quot;GPUs accelerate AI&quot;, &quot;Graphics processors speed up machine learning&quot;, &quot;I like tennis&quot;]
+vectors = model.encode(texts)
+print(vectors.shape)
+print(util.cos_sim(vectors, vectors))</code></pre><p class="exercise"><strong>Practice:</strong> Add a fourth sentence and compare similarity scores.</p></article></details><details><summary>Transformer Architecture <small>3 labs</small></summary><article><h3>Self-attention</h3><p>Scaled dot-product attention computes softmax(QKᵀ / sqrt(d_k)) V.</p><div class="toolbar"><span>04_01_self-attention.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import torch
+import math
+x = torch.tensor([[1.,0.],[0.,1.],[1.,1.]])
+q = k = v = x
+scores = q @ k.T / math.sqrt(k.shape[-1])
+weights = torch.softmax(scores, dim=-1)
+print(&quot;Attention weights:&quot;, weights)
+print(&quot;Output:&quot;, weights @ v)</code></pre><p class="exercise"><strong>Practice:</strong> This simplified example uses identity projections and no causal mask. Change the input vectors.</p></article><article><h3>Positional encoding</h3><p>Position information allows transformers to distinguish token order.</p><div class="toolbar"><span>04_02_positional_encoding.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import torch
+import math
+positions = torch.arange(5).unsqueeze(1)
+d = 8
+scale = torch.exp(torch.arange(0,d,2) * (-math.log(10000.0)/d))
+pe = torch.zeros(5,d)
+pe[:,0::2] = torch.sin(positions * scale)
+pe[:,1::2] = torch.cos(positions * scale)
+print(pe)</code></pre><p class="exercise"><strong>Practice:</strong> Inspect how position changes each vector. This is sinusoidal encoding; other models use learned positions or RoPE.</p></article><article><h3>Inference</h3><p>Autoregressive inference generates one token at a time using a trained model.</p><div class="toolbar"><span>04_03_inference.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>from transformers import pipeline
+generate = pipeline(&quot;text-generation&quot;, model=&quot;distilgpt2&quot;, device=-1)
+print(generate(&quot;NVIDIA GPUs are&quot;, max_new_tokens=30, do_sample=False, pad_token_id=50256)[0][&quot;generated_text&quot;])</code></pre><p class="exercise"><strong>Practice:</strong> Change the prompt and maximum new tokens. Output is not guaranteed factual.</p></article></details><details><summary>NVIDIA AI Ecosystem <small>4 labs</small></summary><article><h3>NIM</h3><p>NIM provides packaged model inference services. This example calls a compatible hosted chat endpoint.</p><div class="toolbar"><span>05_01_nim.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import os
+from openai import OpenAI
+client = OpenAI(base_url=&quot;https://integrate.api.nvidia.com/v1&quot;, api_key=os.environ[&quot;NVIDIA_API_KEY&quot;])
+response = client.chat.completions.create(model=os.environ[&quot;NVIDIA_MODEL&quot;], messages=[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Explain tokenization in two sentences.&quot;}], max_tokens=100)
+print(response.choices[0].message.content)</code></pre><p class="exercise"><strong>Practice:</strong> Requires NVIDIA API access and a currently available chat model ID from build.nvidia.com. Set NVIDIA_API_KEY and NVIDIA_MODEL as Codespaces secrets; never publish keys.</p></article><article><h3>NeMo</h3><p>NeMo supports model development and customization. This example checks a NeMo installation.</p><div class="toolbar"><span>05_02_nemo.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import nemo
+print(&quot;NeMo version:&quot;, getattr(nemo, &quot;__version__&quot;, &quot;unknown&quot;))</code></pre><p class="exercise"><strong>Practice:</strong> Run in a compatible NeMo environment. Actual training or fine-tuning generally needs supported GPUs and a task-specific configuration.</p></article><article><h3>TensorRT</h3><p>TensorRT optimizes neural network inference on supported NVIDIA GPUs.</p><div class="toolbar"><span>05_03_tensorrt.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import tensorrt as trt
+logger = trt.Logger(trt.Logger.WARNING)
+builder = trt.Builder(logger)
+print(&quot;TensorRT:&quot;, trt.__version__)
+print(&quot;Fast FP16:&quot;, builder.platform_has_fast_fp16)</code></pre><p class="exercise"><strong>Practice:</strong> Requires a compatible TensorRT installation and NVIDIA GPU. This is a capability check, not an engine build.</p></article><article><h3>Triton Inference Server</h3><p>Triton serves models through HTTP or gRPC.</p><div class="toolbar"><span>05_04_triton_inference_server.py</span><button onclick="copyCode(this)">Copy Python</button></div><pre><code>import os
+import tritonclient.http as http
+client = http.InferenceServerClient(url=os.getenv(&quot;TRITON_URL&quot;, &quot;localhost:8000&quot;))
+print(&quot;Live:&quot;, client.is_server_live())
+print(&quot;Ready:&quot;, client.is_server_ready())
+print(client.get_server_metadata())</code></pre><p class="exercise"><strong>Practice:</strong> Requires a running Triton server reachable from your environment. Install tritonclient[http]. This checks server health, not model inference.</p></article></details><footer>Independent learning resource; not official NVIDIA exam content.</footer></main><script>async function copyCode(b){try{await navigator.clipboard.writeText(b.parentElement.nextElementSibling.innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy Python',1500)}catch(e){b.textContent='Select code to copy'}}</script></body></html>
